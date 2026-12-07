@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <style>
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            overflow: hidden;
+        }
+
+        #mainGif {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+    <img id="mainGif"
+         src="https://media1.tenor.com/m/9MVlipGuNioAAAAd/you-are-an-idiot.gif">
+
+    <script>
+const COUNT = 5;
+const WIDTH = 400;
+const HEIGHT = 310;
+
+const GIF = "https://media1.tenor.com/m/9MVlipGuNioAAAAd/you-are-an-idiot.gif";
+
+const windows = [];
+
+function createWindow() {
+            const win = window.open(
+                "",
+                "_blank",
+                `width=${WIDTH},height=${HEIGHT}`
+            );
+
+            if (!win) return;
+
+            win.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title></title>
+                    <style>
+                        html, body {
+                            margin: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: black;
+                            overflow: hidden;
+                        }
+                        img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <img src="${GIF}">
+                </body>
+                </html>
+            `);
+
+            win.document.close();
+
+            windows.push({
+                win,
+                x: Math.random() * Math.max(0, screen.availWidth - WIDTH),
+                y: Math.random() * Math.max(0, screen.availHeight - HEIGHT),
+                dx: 25 + Math.random() * 15,
+                dy: 25 + Math.random() * 15
+            });
+}
+
+function animate() {
+            windows.forEach(w => {
+                if (w.win.closed) return;
+
+                w.x += w.dx;
+                w.y += w.dy;
+
+                const maxX = Math.max(0, screen.availWidth - WIDTH);
+                const maxY = Math.max(0, screen.availHeight - HEIGHT);
+
+                if (w.x <= 0 || w.x >= maxX) w.dx *= -1;
+                if (w.y <= 0 || w.y >= maxY) w.dy *= -1;
+
+                w.x = Math.max(0, Math.min(w.x, maxX));
+                w.y = Math.max(0, Math.min(w.y, maxY));
+
+                try {
+                    w.win.moveTo(w.x, w.y);
+                } catch(e) {}
+            });
+
+            requestAnimationFrame(animate);
+}
+
+window.onload = () => {
+            for (let i = 0; i < COUNT; i++) {
+                setTimeout(createWindow, i * 300);
+            }
+            animate();
+};
+    </script>
+
+</body>
+</html>
